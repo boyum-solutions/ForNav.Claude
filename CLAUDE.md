@@ -41,6 +41,7 @@ fornav-al-tools/
     SKILL.md                             # Skill definition
   skills/fornav-translate/
     SKILL.md                             # Skill definition
+    scripts/check-translations.ps1       # Read-only pre-check / post-import verify helper (pwsh)
 ```
 
 ## Plugin / skill anatomy

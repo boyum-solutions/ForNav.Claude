@@ -14,8 +14,11 @@ per-machine).
 - **ForNAV cmdlet module** (`ForNav.Cmdlet.dll`, normally
   `C:\Program Files\Reports ForNAV\`) — needed by the `fornav-translate` skill. Install from
   https://www.fornav.com/download/ if missing.
-- **Windows PowerShell 5.1** (`powershell.exe`) — the ForNAV cmdlets are .NET Framework
-  and do **not** run under PowerShell 7 (`pwsh`).
+- **PowerShell 7.6+** (`pwsh`). Since ForNAV 9 the cmdlets target .NET 10 and do **not**
+  load in Windows PowerShell 5.1 (`powershell.exe`). `winget install Microsoft.PowerShell`
+  if missing. Legacy ForNAV 8.x and earlier cmdlets still need Windows PowerShell 5.1.
+  The `fornav-translate` skill detects those, uses `powershell.exe` for them, and shows an
+  upgrade notice.
 - **GitHub CLI** (`gh`), authenticated — for issue/PR workflows. `winget install GitHub.cli`
   then `gh auth login`.
 
@@ -83,5 +86,8 @@ If the project uses them, mirror these so Claude follows the house style:
 
 The plugin lives in `github.com/fornav/ForNav.Claude`. To update the shared tooling: edit
 the plugin, bump its `version` in `.claude-plugin/plugin.json` **and** `marketplace.json`,
-update `README.md`, commit, and push. Projects pull it via
-`/plugin marketplace update fornav-claude-plugins`.
+update `README.md`, commit, and push. Each developer then pulls it with
+`claude plugin marketplace update fornav-claude-plugins` followed by
+`claude plugin update fornav-al-tools@fornav-claude-plugins`, and restarts Claude Code. The
+marketplace update alone doesn't upgrade an installed plugin. A stale install shows up as
+skills missing from the session (check with `claude plugin list`).

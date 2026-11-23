@@ -14,7 +14,7 @@
       "name": "fornav-al-tools",
       "source": "./fornav-al-tools",
       "description": "Development workflow tools for ForNAV AL extensions — layout extraction and translation.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     }
   ]
 }
