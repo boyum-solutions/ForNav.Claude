@@ -13,7 +13,7 @@ per-machine).
   `altool.exe` / `alc.exe`.
 - **ForNAV cmdlet module** (`ForNav.Cmdlet.dll`, normally
   `C:\Program Files\Reports ForNAV\`) — needed by the `fornav-translate` skill. Install from
-  https://www.fornav.com/download/ if missing.
+  <https://www.fornav.com/download/> if missing.
 - **PowerShell 7.6+** (`pwsh`). Since ForNAV 9 the cmdlets target .NET 10 and do **not**
   load in Windows PowerShell 5.1 (`powershell.exe`). `winget install Microsoft.PowerShell`
   if missing. Legacy ForNAV 8.x and earlier cmdlets still need Windows PowerShell 5.1.
@@ -64,7 +64,7 @@ For cloud publish/symbol-download, run `al_auth_login` once the server is up.
 
 Add to the project's `.gitignore` so per-developer overrides never get committed:
 
-```
+```gitignore
 .claude/settings.local.json
 ```
 
