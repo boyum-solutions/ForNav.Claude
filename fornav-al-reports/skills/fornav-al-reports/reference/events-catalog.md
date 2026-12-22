@@ -78,14 +78,14 @@ begin
 end;
 ```
 
-Source: `Developer/EmailScenarios.md` in the ForNav.Documentation repo. Further examples: https://github.com/fornav/ForNav.Training/tree/master/FORNAV.EmailScenarios
+Source: `Developer/EmailScenarios.md` in the ForNav.Documentation repo. Further examples: <https://github.com/boyum-solutions/ForNav.Training/tree/master/FORNAV.EmailScenarios>
 
 ## E-invoicing (ZUGFeRD / XRechnung)
 
 On `Codeunit::"ForNAV eDocument Interface"`:
 
 | Event | Purpose |
-|---|---|
+| --- | --- |
 | `OnDocument2InvoiceDescriptor` | Override the ZUGFeRD/XRechnung mapping before FORNAV's standard logic runs. |
 | `OnAfterDocument2InvoiceDescriptor` | Customize specific fields after standard mapping has run. |
 

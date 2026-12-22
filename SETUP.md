@@ -29,7 +29,7 @@ Add to the project's `.claude/settings.json` (merge with any existing keys):
 ```json
 {
   "extraKnownMarketplaces": {
-    "fornav-claude-plugins": { "source": { "source": "github", "repo": "fornav/ForNav.Claude" } }
+    "fornav-claude-plugins": { "source": { "source": "github", "repo": "boyum-solutions/ForNav.Claude" } }
   },
   "enabledPlugins": { "fornav-al-tools@fornav-claude-plugins": true }
 }
@@ -40,7 +40,7 @@ come with it. You'll get a one-time plugin-trust prompt per machine.
 
 > The source is the **published** GitHub marketplace. Changes made only in a local clone
 > of `ForNav.Claude` won't be picked up until they're committed and pushed to
-> `github.com/fornav/ForNav.Claude`.
+> `github.com/boyum-solutions/ForNav.Claude`.
 
 ## Step 2 — Register the AL MCP server (per machine)
 
@@ -84,7 +84,7 @@ If the project uses them, mirror these so Claude follows the house style:
 
 ## Publishing plugin changes
 
-The plugin lives in `github.com/fornav/ForNav.Claude`. To update the shared tooling: edit
+The plugin lives in `github.com/boyum-solutions/ForNav.Claude`. To update the shared tooling: edit
 the plugin, bump its `version` in `.claude-plugin/plugin.json` **and** `marketplace.json`,
 update `README.md`, commit, and push. Each developer then pulls it with
 `claude plugin marketplace update fornav-claude-plugins` followed by

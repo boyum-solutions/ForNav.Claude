@@ -1,0 +1,8 @@
+{
+  "name": "fornav-al-lint",
+  "version": "0.1.0",
+  "description": "Prototype: enforces AL coding style in any AL repo. Lints every .al file Claude edits and compiles with alc.exe before Claude stops (Boy Scout Rule).",
+  "author": {
+    "name": "René Brummel"
+  }
+}

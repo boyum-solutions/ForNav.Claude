@@ -1,0 +1,131 @@
+{
+    "name": "AL lint baseline",
+    "description": "Used by the fornav-al-lint plugin when a repo has no al.ruleSetPath. Copy it into a repo as a starting point. Warning = enforced on every touched file. No generalAction, so AppSourceCop errors stay on.",
+    "rules": [
+        {
+            "id": "AS0077",
+            "action": "Error",
+            "justification": "Helps detect breaking changes."
+        },
+        {
+            "id": "AS0078",
+            "action": "Error",
+            "justification": "Helps detect breaking changes."
+        },
+        {
+            "id": "AA0005",
+            "action": "Warning",
+            "justification": "Only use BEGIN..END to enclose compound statements."
+        },
+        {
+            "id": "AA0008",
+            "action": "Warning",
+            "justification": "Parentheses after method calls."
+        },
+        {
+            "id": "AA0018",
+            "action": "Warning",
+            "justification": "Keywords in lower case."
+        },
+        {
+            "id": "AA0021",
+            "action": "Warning",
+            "justification": "Variable declarations ordered by type."
+        },
+        {
+            "id": "AA0073",
+            "action": "Warning",
+            "justification": "Temporary variables prefixed with Temp."
+        },
+        {
+            "id": "AA0074",
+            "action": "Warning",
+            "justification": "Label suffix (Msg, Tok, Err, Qst, Lbl, Txt). Translations match by source text, so renaming is safe."
+        },
+        {
+            "id": "AA0131",
+            "action": "Warning",
+            "justification": "Placeholder count must match the parameters."
+        },
+        {
+            "id": "AA0137",
+            "action": "Warning",
+            "justification": "Unused variables."
+        },
+        {
+            "id": "AA0139",
+            "action": "Warning",
+            "justification": "Possible overflow."
+        },
+        {
+            "id": "AA0150",
+            "action": "Warning",
+            "justification": "var parameter never changed. Changed lines only: removing var from a public procedure changes its signature."
+        },
+        {
+            "id": "AA0181",
+            "action": "Warning",
+            "justification": "FindSet/Find only with Next."
+        },
+        {
+            "id": "AA0202",
+            "action": "Warning",
+            "justification": "Local variable named like a field, method or action."
+        },
+        {
+            "id": "AA0205",
+            "action": "Warning",
+            "justification": "Use of unassigned variable."
+        },
+        {
+            "id": "AA0206",
+            "action": "Warning",
+            "justification": "Variable initialized but not used."
+        },
+        {
+            "id": "AA0215",
+            "action": "Warning",
+            "justification": "File name convention. Changed lines only: new files."
+        },
+        {
+            "id": "AA0217",
+            "action": "Warning",
+            "justification": "Label for StrSubstNo format strings."
+        },
+        {
+            "id": "AA0218",
+            "action": "Warning",
+            "justification": "Tooltips required."
+        },
+        {
+            "id": "AA0228",
+            "action": "Warning",
+            "justification": "Unused local methods."
+        },
+        {
+            "id": "AA0233",
+            "action": "Warning",
+            "justification": "FindFirst/FindLast without Next."
+        },
+        {
+            "id": "AA0237",
+            "action": "Warning",
+            "justification": "Non-temporary variables not prefixed with Temp."
+        },
+        {
+            "id": "AA0470",
+            "action": "Warning",
+            "justification": "Comment on labels with placeholders."
+        },
+        {
+            "id": "AA0247",
+            "action": "Hidden",
+            "justification": "Not using namespaces yet."
+        },
+        {
+            "id": "AL1025",
+            "action": "Hidden",
+            "justification": "Ignore txt and xml resource files."
+        }
+    ]
+}

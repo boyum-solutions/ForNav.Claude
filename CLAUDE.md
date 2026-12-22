@@ -8,20 +8,24 @@ A self-hosted Claude Code plugin marketplace for FORNAV AL development. It defin
 
 ## Installing into a Claude Code session
 
-```
-/plugin marketplace add https://github.com/fornav/ForNav.Claude
+```text
+/plugin marketplace add https://github.com/boyum-solutions/ForNav.Claude
 /plugin install fornav-al-reports@fornav-claude-plugins
 /plugin install fornav-al-tools@fornav-claude-plugins
+/plugin install fornav-al-lint@fornav-claude-plugins
 ```
 
+`fornav-al-lint` (prototype) has no skills; it ships hooks that run by themselves in any repo with an `app.json`. See README.md for how it works and its per-repo `.claude/al-lint.json` settings.
+
 Once installed, skills auto-trigger on relevant context, or can be invoked directly:
+
 - `/fornav-al-reports:fornav-al-reports` — FORNAV report integration guidance and scaffolding
 - `/fornav-al-reports:fornav-zugferd-customization` — ZUGFeRD/XRechnung/Factur-X e-invoice XML customization via `OnAfterDocument2InvoiceDescriptor`
 - `/fornav-al-tools:fornav-extract-layout` — extract DataContract/layout JSON from a FORNAV `.docx`
 
 ## Repository structure
 
-```
+```text
 .claude-plugin/marketplace.json          # Marketplace definition — lists plugins and their source dirs
 fornav-al-reports/
   .claude-plugin/plugin.json             # Plugin manifest (name, version, author)
@@ -42,6 +46,12 @@ fornav-al-tools/
   skills/fornav-translate/
     SKILL.md                             # Skill definition
     scripts/check-translations.ps1       # Read-only pre-check / post-import verify helper (pwsh)
+fornav-al-lint/
+  .claude-plugin/plugin.json             # Plugin manifest
+  hooks/hooks.json                       # SessionStart / PostToolUse / Stop hooks → scripts/al-lint.ps1
+  scripts/al-lint.ps1                    # Regex rules + alc compile; reads the repo's .claude/al-lint.json
+  rules/coding-style.md                  # Added to context at session start (keep under 10,000 characters)
+  rulesets/baseline.ruleset.json         # Ruleset for repos without al.ruleSetPath
 ```
 
 ## Plugin / skill anatomy
@@ -49,6 +59,7 @@ fornav-al-tools/
 - **`marketplace.json`** — root index; each entry has `name`, `source` (relative dir), `description`, `version`.
 - **`plugin.json`** — per-plugin identity; fields: `name`, `version`, `description`, `author`.
 - **`SKILL.md`** — the main artifact; YAML frontmatter (`name`, `description`) controls when the skill auto-triggers. The body is the instruction set Claude reads when the skill activates.
+- **`hooks/hooks.json`** — hooks that run automatically while the plugin is enabled; commands refer to the plugin folder as `${CLAUDE_PLUGIN_ROOT}`. A plugin's own `CLAUDE.md` is not loaded, so always-on instructions go through a SessionStart hook (`additionalContext`) or a skill.
 - **`templates/`** and **`reference/`** — supporting files that SKILL.md references by relative path; they're loaded on demand, not automatically.
 
 ## Domain context
@@ -56,6 +67,7 @@ fornav-al-tools/
 **FORNAV** is a report-layout-designer product for Business Central. These plugins target AL developers writing *extensions that consume or extend* FORNAV — not FORNAV's own product source (`ForNav.ReportPack`).
 
 Key concepts carried in the skills:
+
 - The primary integration point is `Codeunit::"ForNAV TempTable"` → event `OnFillTemporaryTable` (public `[IntegrationEvent]`). The older `OnForNAVFillTemporaryTableForNAV` is `[Obsolete]` since FORNAV 8.2; the third event `OnFillTemporaryTableInternal` is `[InternalEvent]` and not subscribable from outside the extension.
 - FORNAV's reserved app ID range: **6188471–6189470** and publisher prefix `ForNAV` — never use these in customer/partner extensions.
 - ZUGFeRD/e-invoicing customization goes through `Codeunit::"ForNAV eDocument Interface"` → event `OnAfterDocument2InvoiceDescriptor` (`[IntegrationEvent]`); see `skills/fornav-zugferd-customization/`.

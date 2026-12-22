@@ -15,6 +15,12 @@
       "source": "./fornav-al-tools",
       "description": "Development workflow tools for ForNAV AL extensions — layout extraction and translation.",
       "version": "1.2.0"
+    },
+    {
+      "name": "fornav-al-lint",
+      "source": "./fornav-al-lint",
+      "description": "Prototype: enforces AL coding style in any AL repo. Lints every .al file Claude edits and compiles with alc.exe before Claude stops (Boy Scout Rule).",
+      "version": "0.1.0"
     }
   ]
 }
