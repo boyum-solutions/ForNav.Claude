@@ -21,6 +21,7 @@
         "packageCachePath": ".alpackages"             default: al.packageCachePath, else <app>/.alpackages
         "disabledRules":    ["AL001"]
         "changedLinesOnly": ["AL007"]                 extra rule IDs checked on changed lines only
+        "neverSuppress":    ["AA0139"]                warnings no '#pragma warning disable' may hide (AL011); default AA0131, AA0139, AA0181, AA0205
         "skipPaths":        { "AL008": ["[\\\\/]Core[\\\\/]Rendering[\\\\/]"] }
         "regexRules":       [ { "id", "scope": "File|Lines", "pattern", "notPattern", "caseSensitive", "message" } ]
       }
@@ -45,6 +46,8 @@ $AlTypes = 'Record|Code|Text|Integer|BigInteger|Decimal|Boolean|Date|Time|DateTi
     'HttpHeaders|XmlDocument|XmlElement|XmlNode|XmlNodeList|XmlAttribute|XmlNamespaceManager|ErrorInfo|Notification|' +
     'SecretText|FilterPageBuilder|Media|MediaSet|Dialog|File|TestPage|TestRequestPage'
 # JSON types are left out on purpose: AL005 covers JSON variable names.
+# Overflow, placeholder mismatch, FindSet without Next, uninitialized variable: suppressing these hides bugs.
+$DefaultNeverSuppress = @('AA0131', 'AA0139', 'AA0181', 'AA0205')
 $HexColourInFormat = '#[0-9][0-9A-Fa-f]{2}([0-9A-Fa-f]{3})?(?![0-9A-Za-z])'
 
 # Scope File = whole touched file (on Stop); Lines = changed lines only (fixes that can break things outside the file).
@@ -73,13 +76,29 @@ function Get-LintConfig {
     return [pscustomobject]@{}
 }
 
+# AL011: suppressed warnings. A '#pragma warning disable' hides what the analyzer would report, so it
+# needs a reason, and warnings that point at real bugs (overflow, uninitialized variable, ...) may not be hidden.
+function Get-PragmaRules($Config) {
+    $Never = if ($null -ne $Config.neverSuppress) { @($Config.neverSuppress) } else { $DefaultNeverSuppress }
+    $NeverPattern = if ($Never.Count -gt 0) { '\b(' + ($Never -join '|') + ')\b' } else { '(?!)' }
+    $Disable = '^\s*#pragma\s+warning\s+disable'
+    return @(
+        @{ Id = 'AL011'; Scope = 'File'; Pattern = "$Disable\s+[^/]*$NeverPattern"
+           Message = "Don't suppress $($Never -join ', '): these warnings point at real bugs. Remove the pragma (and its restore) and fix the code." }
+        @{ Id = 'AL011'; Scope = 'File'; Pattern = "$Disable\s*(//.*)?$"
+           Message = "A bare '#pragma warning disable' hides every warning. Remove it and fix the warnings, or name the ones you disable." }
+        @{ Id = 'AL011'; Scope = 'File'; Pattern = "$Disable\s+\w"; NotPattern = "(//\s*(?!Warning cleanup\b)\S)|$NeverPattern"
+           Message = "Suppressed warning without a reason. Remove the pragma and fix the warnings. Keep it only if the code can't be fixed (e.g. a breaking change), with the reason after it: '#pragma warning disable AA0xxx // reason'." }
+    )
+}
+
 function Get-RegexRules($Config) {
     $Extra = @($Config.regexRules | Where-Object { $_ } | ForEach-Object {
         @{ Id = $_.id; Scope = $_.scope; Pattern = $_.pattern; NotPattern = $_.notPattern
            CaseSensitive = [bool]$_.caseSensitive; IncludeComments = [bool]$_.includeComments; Message = $_.message }
     })
     $Disabled = @($Config.disabledRules)
-    return @($BuiltInRules + $Extra | Where-Object { $Disabled -notcontains $_.Id })
+    return @($BuiltInRules + (Get-PragmaRules $Config) + $Extra | Where-Object { $Disabled -notcontains $_.Id })
 }
 
 function Test-IsAlRepo {
@@ -143,10 +162,12 @@ function Get-OnValidateProblems([string]$File, [string[]]$Lines, $LineNumbers, $
         $Touched = $false
         for ($k = $t + 1; $k -le $End + 1; $k++) { if ($LineNumbers -contains $k) { $Touched = $true } }
         if (-not $Touched) { continue }
-        $Body = @($Lines[($Begin + 1)..($End - 1)] | Where-Object { $_ -notmatch '^\s*(//.*)?$' })
-        $HasLocals = ($Begin - $t) -gt 1
-        if ($HasLocals -or $Body.Count -ne 1 -or $Body[0] -notmatch '^\s*(Rec\.)?Validate\w+\(.*\);\s*$') {
-            "{0}:{1} [AL010] OnValidate must only call a Validate<FieldName>() procedure; move the logic there." -f $File, ($t + 1)
+        # One statement (local variables and pragmas allowed) is fine; more logic goes to Validate<FieldName>().
+        $Body = @($Lines[($Begin + 1)..($End - 1)] | Where-Object { $_ -notmatch '^\s*((//|#).*)?$' })
+        $Statements = @($Body | Where-Object { $_ -match ';\s*(//.*)?$' }).Count
+        $HasControlFlow = [bool]($Body | Where-Object { $_ -match '^\s*(if|case|repeat|for|foreach|while|with|begin)\b' })
+        if ($Statements -gt 1 -or $HasControlFlow) {
+            "{0}:{1} [AL010] OnValidate with more than one statement: move the logic to a local procedure Validate<FieldName>() and call that." -f $File, ($t + 1)
         }
     }
 }

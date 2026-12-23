@@ -2,7 +2,7 @@
 
 This repo is an AL (Business Central) project. The fornav-al-lint plugin checks every `.al` file Claude edits:
 
-- After each edit, regex rules (AL001–AL010) run on the changed lines.
+- After each edit, regex rules (AL001–AL011) run on the changed lines.
 - When Claude stops, the app is compiled with `alc.exe` and the repo's ruleset (`al.ruleSetPath`, or the plugin baseline). Every compile error is reported, plus every analyzer warning and regex finding in the touched files, old code included (Boy Scout Rule). A few rules (AA0150, AA0215, AL003, and any listed in `.claude/al-lint.json` `changedLinesOnly`) only apply to changed lines, because fixing them in old code can break callers, personalizations or API clients.
 - Fix every finding. When a finding is a false positive, or the fix would be a breaking change, say so to the user instead of working around it.
 - The repo's own CLAUDE.md wins where it differs from this text.
@@ -16,10 +16,11 @@ This repo is an AL (Business Central) project. The fornav-al-lint plugin checks 
 - File name = object name without the app's affix and without non-alphanumeric characters + `.<ObjectType>.al`; extensions use `TableExt`, `PageExt`, `EnumExt`. Never name a file after its folder. (AA0215, new files)
 - `begin`/`end` only around more than one statement; `()` after every method call. (AA0005, AA0008)
 - No `continue` unless every supported runtime has it; wrap the loop body in `if ... then begin ... end`. (AL001)
-- A field's `OnValidate` only calls a `local procedure Validate<FieldName>()`; all logic goes there. (AL010)
+- A field's `OnValidate` with more than one statement calls a `local procedure Validate<FieldName>()` that holds the logic. A single statement stays in the trigger. (AL010)
 - `#` + digit is a placeholder in format strings, like `%1`. Put a hex colour such as `#000000` in its own `Locked` label and pass it as a `%n` value. (AL002, AA0131)
 - `StrSubstNo` format strings are labels; labels with placeholders get a `Comment`. (AA0217, AA0470)
 - No unused variables or local methods, no commented-out code, variables ordered by type, tooltips on page fields and actions. (AA0137, AA0206, AA0228, AL008, AA0021, AA0218)
+- **Fix warnings, don't suppress them.** A `#pragma warning disable` is only for code that can't be fixed (e.g. the fix is a breaking change) and names its reason: `#pragma warning disable AA0xxx // reason`. Never suppress AA0131, AA0139, AA0181 or AA0205: they point at real bugs. A "Warning cleanup. Please consider..." comment is not a reason. When you touch a file, check its suppressions: remove the pragma, look at what the warning reports, and fix it. Example: `AA0139` on `MailManagement.ValidateEmailAddressField("E-Mail")` means a `Text` result can overflow the `Text[80]` field. (AL011)
 
 ## Judgment rules (not checked by a tool)
 

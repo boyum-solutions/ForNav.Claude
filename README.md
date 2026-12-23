@@ -136,7 +136,7 @@ A plugin with **hooks**, not skills: it runs by itself in every repo that has an
 ```text
 Session starts   ──► the AL coding style (rules/coding-style.md) is added to Claude's context
 You send a prompt──► the .al files that already have changes are recorded (your own work)
-Claude edits .al ──► regex rules AL001–AL010 on the changed lines
+Claude edits .al ──► regex rules AL001–AL011 on the changed lines
 Claude stops     ──► alc.exe compiles the app(s) of the touched files
                  ──► findings? Claude must fix them before it stops (gives up after 3 tries without progress)
 ```
@@ -146,6 +146,7 @@ What the Stop check reports:
 - Every compile error, in any file.
 - Every analyzer warning and regex finding in the touched files, **old code included** (Boy Scout Rule).
 - Rules whose fix can break things outside the file (AA0150, AA0215, AL003) only on changed lines.
+- **AL011, suppressed warnings:** every `#pragma warning disable` needs a reason after it (`// reason`), and AA0131, AA0139, AA0181 and AA0205 may never be suppressed, because they point at real bugs. The generated `// ForNAV settings` pragmas in FORNAV report files pass.
 
 **Touched** means every `.al` file Claude changed this turn, through Edit/Write or any other tool, such as a shell script. Files you edited yourself are left alone unless Claude changes them too.
 
@@ -162,6 +163,7 @@ What the Stop check reports:
   "packageCachePath": ".alpackages",
   "disabledRules": ["AL001"],
   "changedLinesOnly": ["AL007"],
+  "neverSuppress": ["AA0131", "AA0139", "AA0181", "AA0205"],
   "skipPaths": { "AL008": ["[\\\\/]Core[\\\\/]Rendering[\\\\/]"] },
   "regexRules": [
     { "id": "AL007", "scope": "Lines", "pattern": "\\bAPIPublisher\\s*=\\s*'(?!ForNav')", "caseSensitive": true, "message": "APIPublisher must be 'ForNav'." }
@@ -170,6 +172,7 @@ What the Stop check reports:
 ```
 
 - `compileProject`: the app folder to compile. Default: the nearest `app.json` above each touched file. Set it for repos whose apps only compile together (such as a development shell).
+- `neverSuppress`: warnings no `#pragma warning disable` may hide (AL011). Leave it out for the default list above.
 - `scope`: `File` = checked on the whole touched file, `Lines` = changed lines only.
 
 **Check files by hand** (regex rules only):
