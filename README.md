@@ -135,6 +135,7 @@ A plugin with **hooks**, not skills: it runs by itself in every repo that has an
 
 ```text
 Session starts   ──► the AL coding style (rules/coding-style.md) is added to Claude's context
+You send a prompt──► the .al files that already have changes are recorded (your own work)
 Claude edits .al ──► regex rules AL001–AL010 on the changed lines
 Claude stops     ──► alc.exe compiles the app(s) of the touched files
                  ──► findings? Claude must fix them before it stops (gives up after 3 tries without progress)
@@ -145,6 +146,8 @@ What the Stop check reports:
 - Every compile error, in any file.
 - Every analyzer warning and regex finding in the touched files, **old code included** (Boy Scout Rule).
 - Rules whose fix can break things outside the file (AA0150, AA0215, AL003) only on changed lines.
+
+**Touched** means every `.al` file Claude changed this turn, through Edit/Write or any other tool, such as a shell script. Files you edited yourself are left alone unless Claude changes them too.
 
 **Requirements:** PowerShell 7 (`pwsh`), git, and the AL Language VS Code extension (the plugin uses its `alc.exe`).
 
@@ -260,7 +263,7 @@ fornav-al-tools/
       scripts/check-translations.ps1     # Read-only pre-check (culture names, conflicts) and post-import verify
 fornav-al-lint/
   .claude-plugin/plugin.json
-  hooks/hooks.json                       # SessionStart, PostToolUse and Stop hooks
+  hooks/hooks.json                       # SessionStart, UserPromptSubmit, PostToolUse and Stop hooks
   scripts/al-lint.ps1                    # The lint: regex rules, alc compile, per-repo .claude/al-lint.json
   rules/coding-style.md                  # AL coding style added to Claude's context in AL repos
   rulesets/baseline.ruleset.json         # Ruleset for repos without al.ruleSetPath

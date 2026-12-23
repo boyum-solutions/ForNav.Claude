@@ -3,8 +3,11 @@
 
     Runs as plugin hooks; does nothing in a repo without an app.json.
       -SessionStart  adds rules/coding-style.md to Claude's context.
+      -PromptSubmit  UserPromptSubmit: hashes the .al files git shows as changed or new, so the user's own
+                     edits are left alone and only Claude's changes this turn count as touched.
       (no switch)    PostToolUse after Edit/Write: regex rules on the changed lines; remembers the touched file.
-      -Stop          when Claude finishes a turn: compiles the app(s) of the touched files with alc.exe
+      -Stop          when Claude finishes a turn: adds every .al file changed this turn by any tool (shell
+                     scripts too), then compiles the app(s) of the touched files with alc.exe
                      and reports compile errors (any file), analyzer warnings and 'File' regex rules on
                      the whole touched file, and 'Lines' rules / $ChangedLinesOnly rules on changed lines.
     Findings go to stderr with exit 2, which Claude Code feeds back to Claude.
@@ -26,7 +29,8 @@ param(
     [string[]]$Path,
     [switch]$AllLines,
     [switch]$Stop,
-    [switch]$SessionStart
+    [switch]$SessionStart,
+    [switch]$PromptSubmit
 )
 
 $ErrorActionPreference = 'Stop'
@@ -305,9 +309,38 @@ function Invoke-PostToolUse($HookInput) {
     exit 2
 }
 
+function Get-DirtyAlFileHashes {
+    $Result = @{}
+    $Files = @(git -C $ProjectDir diff --name-only --relative -z HEAD -- '*.al' 2>$null) +
+             @(git -C $ProjectDir ls-files --others --exclude-standard -z -- '*.al' 2>$null)
+    foreach ($Name in ($Files -join "`0").Split("`0", [System.StringSplitOptions]::RemoveEmptyEntries)) {
+        $FullPath = [System.IO.Path]::GetFullPath((Join-Path $ProjectDir $Name))
+        if (Test-Path -LiteralPath $FullPath -PathType Leaf) {
+            $Result[(Get-RelativePath $FullPath)] = (Get-FileHash -LiteralPath $FullPath -Algorithm SHA256).Hash
+        }
+    }
+    return $Result
+}
+
+function Invoke-PromptSubmit($HookInput) {
+    $State = Get-State $HookInput.session_id
+    $State.Baseline = Get-DirtyAlFileHashes
+    Save-State $HookInput.session_id $State
+    exit 0
+}
+
+# Files changed this turn by any tool (e.g. a shell script), not only by Edit/Write.
+# Changes that were already there when the user sent the prompt are the user's own work and are left alone.
+function Get-ChangedThisTurn($State) {
+    $Baseline = if ($State.Baseline) { $State.Baseline } else { @{} }
+    $Current = Get-DirtyAlFileHashes
+    return @($Current.Keys | Where-Object { $Baseline[$_] -ne $Current[$_] })
+}
+
 function Invoke-Stop($HookInput) {
     $State = Get-State $HookInput.session_id
-    $Touched = @($State.Touched | Where-Object { Test-Path -LiteralPath (Join-Path $ProjectDir $_) })
+    $Touched = @(@($State.Touched) + @(Get-ChangedThisTurn $State) | Where-Object { $_ } | Select-Object -Unique |
+        Where-Object { Test-Path -LiteralPath (Join-Path $ProjectDir $_) })
     if ($Touched.Count -eq 0) { Remove-State $HookInput.session_id; exit 0 }
 
     $Config = Get-LintConfig
@@ -343,5 +376,6 @@ if ($SessionStart) { Invoke-SessionStart }
 
 [Console]::InputEncoding = [System.Text.Encoding]::UTF8
 $HookInput = [Console]::In.ReadToEnd() | ConvertFrom-Json
+if ($PromptSubmit) { Invoke-PromptSubmit $HookInput }
 if ($Stop) { Invoke-Stop $HookInput }
 Invoke-PostToolUse $HookInput

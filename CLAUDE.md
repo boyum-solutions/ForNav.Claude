@@ -48,7 +48,7 @@ fornav-al-tools/
     scripts/check-translations.ps1       # Read-only pre-check / post-import verify helper (pwsh)
 fornav-al-lint/
   .claude-plugin/plugin.json             # Plugin manifest
-  hooks/hooks.json                       # SessionStart / PostToolUse / Stop hooks → scripts/al-lint.ps1
+  hooks/hooks.json                       # SessionStart / UserPromptSubmit / PostToolUse / Stop hooks → scripts/al-lint.ps1
   scripts/al-lint.ps1                    # Regex rules + alc compile; reads the repo's .claude/al-lint.json
   rules/coding-style.md                  # Added to context at session start (keep under 10,000 characters)
   rulesets/baseline.ruleset.json         # Ruleset for repos without al.ruleSetPath
